@@ -40,7 +40,7 @@ input[type=search],select{width:100%;font:inherit;color:var(--fg);background:var
 #card .x{position:absolute;right:10px;top:10px;padding:2px 8px}
 .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--fg);margin:6px 6px 0 0}
 dl{display:grid;grid-template-columns:74px 1fr;gap:4px 10px;margin:12px 0}dt{color:var(--mute)}dd{margin:0}
-.sum{margin:10px 0}blockquote{margin:8px 0;padding:8px 10px;border-left:2px solid var(--line);background:var(--panel2);border-radius:0 6px 6px 0;color:var(--dim);font-size:12.5px}
+.sum{margin:6px 0 10px}#card h2{margin-top:16px}.when{color:var(--mute);font-size:11.5px;margin-bottom:3px}blockquote{margin:8px 0;padding:8px 10px;border-left:2px solid var(--line);background:var(--panel2);border-radius:0 6px 6px 0;color:var(--dim);font-size:12.5px}
 #time{background:var(--panel);border-top:1px solid var(--line);padding:8px 14px 10px;display:grid;grid-template-columns:1fr;gap:6px}
 #time .ctl{display:flex;gap:5px;align-items:center;flex-wrap:wrap}#play{min-width:74px;justify-content:center;color:var(--fg);border-color:#5d6068}
 #hist{width:100%;height:46px;display:block;cursor:ew-resize;touch-action:none}
@@ -219,7 +219,8 @@ function select(r,fly){S.sel=r;const c=$('card');if(!r){c.classList.remove('on')
   <dl><dt>When</dt><dd>${esc(r.d)}${r.t?' · '+r.t+'Z':''}${r.dn?' ('+r.dn+')':''}</dd><dt>Where</dt><dd>${esc(r.loc)}${r.prov?', '+esc(r.prov):''}</dd>
   <dt>On map</dt><dd>${r.lat==null?'not placed: the record gives no position we can resolve':r.how==='exact'?'at the coordinates in the record':r.ap?'approximate, '+esc(r.how.replace(/^approx: /,''))+'. This is an estimate, not a reported position (drawn faint with a dashed edge)':'at '+esc(r.how)+' (records sharing a location are fanned out so they do not overlap)'}</dd>
   ${r.fr?`<dt>Route</dt><dd>${esc(r.fr)} → ${esc(r.to)}${AP[r.fr]&&AP[r.to]?'':' (not drawn: airport code not found)'}</dd>`:''}<dt>Flag</dt><dd>${esc(r.flag)}</dd><dt>Logged from</dt><dd>${esc(r.src)}</dd></dl>
-  <div class=sum>${esc(r.sum)}</div>${r.nar.map(n=>'<blockquote>'+esc(n)+'</blockquote>').join('')}`;
+  <h2>Summary</h2><div class=sum>${esc(r.sum)}</div>${r.nar.length?'<h2>Transport Canada narrative</h2>':''}${r.nar.map((n,j)=>{const m=/^\[(\d{4}-\d\d-\d\d)\] ([^]*)$/.exec(n);
+   return '<blockquote>'+(m?`<div class=when>${j?'Updated':'Entered'} by TC ${m[1]}</div>`:'')+esc(m?m[2]:n)+'</blockquote>'}).join('')}`;
  c.classList.add('on');c.querySelector('.x').onclick=()=>select(null);ribbons();list();
  if(S.proj==='globe'){if(r.lat!=null&&fly)globeCenter(r);globeDraw();return}
  if(map&&r.lat!=null&&fly)map.flyTo([r.lat,r.lon],Math.max(map.getZoom(),6),{duration:.6})}
