@@ -97,7 +97,7 @@ R.forEach((r,i)=>{r.i=i;r.n=day(r.d);r.y=r.d.slice(0,4);r.m=+r.d.slice(5,7);r.ha
 // spread records that share one airport position so they do not sit on top of each other
 (()=>{const g={};R.forEach(r=>{if(r.lat!=null&&r.how!=='exact')(g[r.how]=g[r.how]||[]).push(r)});
  for(const k in g)g[k].sort((a,b)=>PORD[a.p]-PORD[b.p]).forEach((r,j)=>{const a=j*2.39996,d=.022*Math.sqrt(j);r.lat+=d*Math.sin(a);r.lon+=d*Math.cos(a)/Math.cos(r.lat*Math.PI/180)})})();
-const S={year:'all',months:new Set(),pri:new Set(PRI.map(p=>p[0])),trk:new Set(TRK.map(t=>t[0])),dn:'all',ob:'all',prov:'',q:'',rib:'sel',proj:'flat',spin:true,cur:null,mode:'cum',speed:1,play:false,sel:null};
+const S={year:'all',months:new Set(),pri:new Set(PRI.map(p=>p[0])),trk:new Set(TRK.map(t=>t[0])),dn:'all',ob:'all',prov:'',q:'',rib:'sel',proj:'flat',spin:false,cur:null,mode:'cum',speed:1,play:false,sel:null};
 const years=[...new Set(R.map(r=>r.y))].sort();
 if(years.length)S.year=years[years.length-1];
 const $=id=>document.getElementById(id);
