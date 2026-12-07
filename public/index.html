@@ -97,15 +97,17 @@ R.forEach((r,i)=>{r.i=i;r.n=day(r.d);r.y=r.d.slice(0,4);r.m=+r.d.slice(5,7);r.ha
 // spread records that share one airport position so they do not sit on top of each other
 (()=>{const g={};R.forEach(r=>{if(r.lat!=null&&r.how!=='exact')(g[r.how]=g[r.how]||[]).push(r)});
  for(const k in g)g[k].sort((a,b)=>PORD[a.p]-PORD[b.p]).forEach((r,j)=>{const a=j*2.39996,d=.022*Math.sqrt(j);r.lat+=d*Math.sin(a);r.lon+=d*Math.cos(a)/Math.cos(r.lat*Math.PI/180)})})();
-const S={year:'all',months:new Set(),pri:new Set(PRI.map(p=>p[0])),trk:new Set(TRK.map(t=>t[0])),dn:'all',ob:'all',prov:'',q:'',rib:'sel',proj:'flat',spin:false,cur:null,mode:'cum',speed:1,play:false,sel:null};
+const S={years:new Set(),months:new Set(),pri:new Set(PRI.map(p=>p[0])),trk:new Set(TRK.map(t=>t[0])),dn:'all',ob:'all',prov:'',q:'',rib:'sel',proj:'flat',spin:false,cur:null,mode:'cum',speed:1,play:false,sel:null};
 const years=[...new Set(R.map(r=>r.y))].sort();
-if(years.length)S.year=years[years.length-1];
+if(years.length)S.years.add(years[years.length-1]);   // S.years empty means every year
 const $=id=>document.getElementById(id);
 function btn(html,on,fn,title){const b=document.createElement('button');b.innerHTML=html;b.setAttribute('aria-pressed',on);if(title)b.title=title;b.onclick=fn;return b}
-function pass(r,skip){return (skip==='year'||S.year==='all'||r.y===S.year)&&(skip==='month'||!S.months.size||S.months.has(r.m))&&(skip==='pri'||S.pri.has(r.p))&&(skip==='trk'||S.trk.has(r.k))
+function pass(r,skip){return (skip==='year'||!S.years.size||S.years.has(r.y))&&(skip==='month'||!S.months.size||S.months.has(r.m))&&(skip==='pri'||S.pri.has(r.p))&&(skip==='trk'||S.trk.has(r.k))
  &&(S.dn==='all'||r.dn===S.dn)&&(skip==='ob'||obm(r,S.ob))&&(!S.prov||r.prov===S.prov)&&(!S.q||r.hay.includes(S.q))}
-function domain(base){ if(S.year!=='all'){const y=+S.year;let a=1,b=12;if(S.months.size){a=Math.min(...S.months);b=Math.max(...S.months)}
-   return [Math.round(Date.UTC(y,a-1,1)/864e5),Math.round(Date.UTC(y,b,0)/864e5)]}
+function yearLabel(){const y=[...S.years].sort();if(!y.length)return 'All years';if(y.length===1)return y[0];
+ return y[y.length-1]-y[0]===y.length-1?y[0]+'–'+y[y.length-1]:y.length<=3?y.join(', '):y.length+' years'}
+function domain(base){ if(S.years.size){const y0=Math.min(...S.years),y1=Math.max(...S.years);let a=1,b=12;if(S.months.size){a=Math.min(...S.months);b=Math.max(...S.months)}
+   return [Math.round(Date.UTC(y0,a-1,1)/864e5),Math.round(Date.UTC(y1,b,0)/864e5)]}
  if(!base.length)return [day('2026-01-01'),day('2026-12-31')];return [Math.min(...base.map(r=>r.n)),Math.max(...base.map(r=>r.n))]}
 // ---------- map
 let map,layer,ribLayer,pulseLayer,mk={};
@@ -190,7 +192,7 @@ function render(keepCur){
  if(S.proj==='globe')globeDraw();
  chips();list();hist();
  $('scrub').min=DOM[0];$('scrub').max=DOM[1];$('scrub').value=cur;$('a0').textContent=nice(DOM[0]);$('a1').textContent=nice(DOM[1]);
- $('dbig').textContent=S.cur==null?(S.year==='all'?'All years':S.year)+(S.months.size===1?' · '+MON[[...S.months][0]-1]:''):nice(cur);
+ $('dbig').textContent=S.cur==null?yearLabel()+(S.months.size===1?' · '+MON[[...S.months][0]-1]:''):nice(cur);
  const np=VIS.filter(r=>r.lat==null).length;
  $('dsm').textContent=VIS.length+' records'+(S.cur==null?'':S.mode==='win'?' in the last 14 days':' so far')+(np?' · '+np+' not on map':'');
  $('count').textContent=VIS.length+' of '+R.length+' master rows shown'}
@@ -200,8 +202,9 @@ function chips(){
  const cnt=(skip,f)=>R.filter(r=>pass(r,skip)&&f(r)).length;
  $('views').replaceChildren(btn('Flat map',S.proj==='flat',()=>setProj('flat'),'Mercator projection'),btn('Globe',S.proj==='globe',()=>setProj('globe'),'Rotating globe (press G to switch)'),
   btn('Spin',S.spin,()=>{S.spin=!S.spin;spinHold=0;chips()},'Slowly rotate the globe when idle'));
- const Y=$('years');Y.replaceChildren(btn('All <span class=n>'+cnt('year',()=>1)+'</span>',S.year==='all',()=>{S.year='all';S.months.clear();render()}),
-  ...years.map(y=>btn(y+' <span class=n>'+cnt('year',r=>r.y===y)+'</span>',S.year===y,()=>{S.year=y;render()})));
+ const Y=$('years');Y.replaceChildren(btn('All <span class=n>'+cnt('year',()=>1)+'</span>',!S.years.size,()=>{S.years.clear();S.months.clear();render()}),
+  ...years.map(y=>btn(y+' <span class=n>'+cnt('year',r=>r.y===y)+'</span>',S.years.has(y),e=>{
+   if(e.shiftKey||e.ctrlKey||e.metaKey){tog(S.years,y)}else{S.years.clear();S.years.add(y)}render()},'Click for one year, Shift-click to add years')));
  $('months').replaceChildren(...MON.map((m,i)=>btn(m+'<span class=n>'+cnt('month',r=>r.m===i+1)+'</span>',S.months.has(i+1),e=>{
    if(e.shiftKey||e.ctrlKey||e.metaKey){S.months.has(i+1)?S.months.delete(i+1):S.months.add(i+1)}else{const only=S.months.size===1&&S.months.has(i+1);S.months.clear();if(!only)S.months.add(i+1)}render()},'Click for one month, Shift-click to add months')));
  $('pris').replaceChildren(...PRI.map(([p,rad])=>btn(`<span class=dot style="width:${rad*2}px;height:${rad*2}px;background:var(--dim)${p==='HIGH'?';outline:1.5px solid #fff':''}"></span>${p==='LOW-MODERATE'?'Low-mod':p[0]+p.slice(1).toLowerCase()} <span class=n>${cnt('pri',r=>r.p===p)}</span>`,S.pri.has(p),()=>{tog(S.pri,p);render(true)})));
