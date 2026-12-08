@@ -16,6 +16,8 @@ h2{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--mu
 button{font:inherit;color:var(--dim);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 button:hover{color:var(--fg)}button[aria-pressed=true]{color:var(--fg);border-color:#5d6068;background:#2b2d32}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.dec{display:inline-flex}.dec button:first-child{border-radius:6px 0 0 6px}.dec button:last-child{border-radius:0 6px 6px 0;border-left:0;padding:4px 6px}
+button.part{color:var(--fg);border-style:dashed;border-color:#5d6068}.sub{flex:0 0 100%;box-sizing:border-box;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 button .n{color:var(--mute);font-variant-numeric:tabular-nums;font-size:11.5px}
 button[aria-pressed=false] .dot{opacity:.3}
 .months{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.months button{justify-content:center;padding:4px 0;flex-direction:column;gap:0;line-height:1.2}
@@ -97,8 +99,9 @@ R.forEach((r,i)=>{r.i=i;r.n=day(r.d);r.y=r.d.slice(0,4);r.m=+r.d.slice(5,7);r.ha
 // spread records that share one airport position so they do not sit on top of each other
 (()=>{const g={};R.forEach(r=>{if(r.lat!=null&&r.how!=='exact')(g[r.how]=g[r.how]||[]).push(r)});
  for(const k in g)g[k].sort((a,b)=>PORD[a.p]-PORD[b.p]).forEach((r,j)=>{const a=j*2.39996,d=.022*Math.sqrt(j);r.lat+=d*Math.sin(a);r.lon+=d*Math.cos(a)/Math.cos(r.lat*Math.PI/180)})})();
-const S={years:new Set(),months:new Set(),pri:new Set(PRI.map(p=>p[0])),trk:new Set(TRK.map(t=>t[0])),dn:'all',ob:'all',prov:'',q:'',rib:'sel',proj:'flat',spin:false,cur:null,mode:'cum',speed:1,play:false,sel:null};
+const S={years:new Set(),months:new Set(),pri:new Set(PRI.map(p=>p[0])),trk:new Set(TRK.map(t=>t[0])),dn:'all',ob:'all',prov:'',q:'',rib:'sel',proj:'flat',spin:false,cur:null,mode:'cum',speed:1,play:false,sel:null,dec:null};
 const years=[...new Set(R.map(r=>r.y))].sort();
+const DEC=[...new Set(years.map(y=>y.slice(0,3)))].sort(), LASTDEC=DEC[DEC.length-1];   // earlier decades fold into one chip each, the latest stays as single years
 if(years.length)S.years.add(years[years.length-1]);   // S.years empty means every year
 const $=id=>document.getElementById(id);
 function btn(html,on,fn,title){const b=document.createElement('button');b.innerHTML=html;b.setAttribute('aria-pressed',on);if(title)b.title=title;b.onclick=fn;return b}
@@ -202,9 +205,16 @@ function chips(){
  const cnt=(skip,f)=>R.filter(r=>pass(r,skip)&&f(r)).length;
  $('views').replaceChildren(btn('Flat map',S.proj==='flat',()=>setProj('flat'),'Mercator projection'),btn('Globe',S.proj==='globe',()=>setProj('globe'),'Rotating globe (press G to switch)'),
   btn('Spin',S.spin,()=>{S.spin=!S.spin;spinHold=0;chips()},'Slowly rotate the globe when idle'));
- const Y=$('years');Y.replaceChildren(btn('All <span class=n>'+cnt('year',()=>1)+'</span>',!S.years.size,()=>{S.years.clear();S.months.clear();render()}),
-  ...years.map(y=>btn(y+' <span class=n>'+cnt('year',r=>r.y===y)+'</span>',S.years.has(y),e=>{
-   if(e.shiftKey||e.ctrlKey||e.metaKey){tog(S.years,y)}else{S.years.clear();S.years.add(y)}render()},'Click for one year, Shift-click to add years')));
+ const more=e=>e.shiftKey||e.ctrlKey||e.metaKey;
+ const yb=y=>btn(y+' <span class=n>'+cnt('year',r=>r.y===y)+'</span>',S.years.has(y),e=>{if(more(e)){tog(S.years,y)}else{S.years.clear();S.years.add(y)}render()},'Click for one year, Shift-click to add years');
+ const decs=DEC.filter(d=>d!==LASTDEC).map(d=>{const ys=years.filter(y=>y.startsWith(d)),n=ys.filter(y=>S.years.has(y)).length,w=document.createElement('span'),lab=(d<'200'?d[2]:d)+'0s';w.className='dec';
+   const m=btn(lab+' <span class=n>'+cnt('year',r=>r.y.startsWith(d))+'</span>',n===ys.length,e=>{const add=more(e);if(!add)S.years.clear();if(add&&n===ys.length)ys.forEach(y=>S.years.delete(y));else ys.forEach(y=>S.years.add(y));render()},'Click for the whole decade, Shift-click to add or remove it');
+   if(n&&n<ys.length){m.classList.add('part');m.title=n+' of '+ys.length+' years selected. '+m.title}
+   const a=btn(S.dec===d?'▴':'▾',S.dec===d,()=>{S.dec=S.dec===d?null:d;chips()},'Pick single years in the '+lab);a.setAttribute('aria-label','Years in the '+lab);a.setAttribute('aria-expanded',S.dec===d);
+   w.append(m,a);return w});
+ $('years').replaceChildren(btn('All <span class=n>'+cnt('year',()=>1)+'</span>',!S.years.size,()=>{S.years.clear();S.months.clear();render()}),...decs,...years.filter(y=>y.startsWith(LASTDEC)).map(yb));
+ if(S.dec){const D=document.createElement('div');D.className='row sub';D.id='decy';D.append(...years.filter(y=>y.startsWith(S.dec)).map(yb));
+  decs[DEC.indexOf(S.dec)].after(D)}   // straight after its decade chip, so the years still read in order; later chips move below
  $('months').replaceChildren(...MON.map((m,i)=>btn(m+'<span class=n>'+cnt('month',r=>r.m===i+1)+'</span>',S.months.has(i+1),e=>{
    if(e.shiftKey||e.ctrlKey||e.metaKey){S.months.has(i+1)?S.months.delete(i+1):S.months.add(i+1)}else{const only=S.months.size===1&&S.months.has(i+1);S.months.clear();if(!only)S.months.add(i+1)}render()},'Click for one month, Shift-click to add months')));
  $('pris').replaceChildren(...PRI.map(([p,rad])=>btn(`<span class=dot style="width:${rad*2}px;height:${rad*2}px;background:var(--dim)${p==='HIGH'?';outline:1.5px solid #fff':''}"></span>${p==='LOW-MODERATE'?'Low-mod':p[0]+p.slice(1).toLowerCase()} <span class=n>${cnt('pri',r=>r.p===p)}</span>`,S.pri.has(p),()=>{tog(S.pri,p);render(true)})));
