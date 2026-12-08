@@ -121,7 +121,7 @@ function initMap(){ if(!window.L){$('fail').style.display='grid';return}
  [...R].sort((a,b)=>PORD[b.p]-PORD[a.p]).forEach(r=>{ if(r.lat==null)return;
   const hollow=r.k==='notified', m=L.circleMarker([r.lat,r.lon],{radius:PR[r.p],color:r.p==='HIGH'?'#fff':hollow?COL[r.k]:'#141517',weight:r.p==='HIGH'?1.6:hollow?1.4:1,fillColor:COL[r.k],fillOpacity:hollow?.08:r.ap?.4:.9,dashArray:r.ap?'3 3':null,bubblingMouseEvents:false});
   m.bindTooltip(()=>`<b>${esc(r.cn)}</b> · ${esc(r.d)}${r.t?' '+r.t+'Z':''}<br>${esc(r.flag)}`,{className:'tip',direction:'top',offset:[0,-4],sticky:true});
-  m.on('click',()=>select(r,false));m.on('mouseover',()=>{if(S.rib!=='off'&&!S.sel)drawRibbons([r],true)});m.on('mouseout',()=>{if(!S.sel)ribbons()});mk[r.i]=m});
+  m.on('click',()=>select(r,false));m.on('mouseover',()=>{hov=r;if(S.rib!=='off'&&!S.sel)drawRibbons([r],true)});m.on('mouseout',()=>{hov=null;if(!S.sel)ribbons()});mk[r.i]=m});
  map.on('click',()=>select(null))}
 function gc(a,b,n=56){const rad=Math.PI/180,f1=a[0]*rad,l1=a[1]*rad,f2=b[0]*rad,l2=b[1]*rad;
  const d=2*Math.asin(Math.sqrt(Math.sin((f2-f1)/2)**2+Math.cos(f1)*Math.cos(f2)*Math.sin((l2-l1)/2)**2));if(d<1e-6)return [a,b];
@@ -131,8 +131,8 @@ function gc(a,b,n=56){const rad=Math.PI/180,f1=a[0]*rad,l1=a[1]*rad,f2=b[0]*rad,
 function drawRibbons(rows,strong){ribLayer.clearLayers();rows.forEach(r=>{const a=AP[r.fr],b=AP[r.to];if(!a||!b)return;
   L.polyline(gc(a,b),{color:COL[r.k],weight:strong?2.2:1,opacity:strong?.95:.3,interactive:false}).addTo(ribLayer);
   if(strong)[[a,r.fr],[b,r.to]].forEach(([p,c])=>L.circleMarker(p,{radius:2.5,color:'#fff',weight:1,fillColor:'#141517',fillOpacity:1,interactive:false}).bindTooltip(c+(AP[c]&&AP[c][2]?' · '+AP[c][2]:''),{permanent:true,className:'tip',direction:'right',offset:[6,0]}).addTo(ribLayer))})}
-let VIS=[];
-function ribbons(){ if(!map)return; if(S.sel)return drawRibbons([S.sel],true); if(S.rib==='all')return drawRibbons(VIS.filter(r=>r.lat!=null),false); ribLayer.clearLayers()}
+let VIS=[],hov=null,ribKey='';
+function ribbons(tick){ if(!map)return; if(S.sel)return drawRibbons([S.sel],true); if(hov&&S.rib!=='off'&&VIS.includes(hov)){if(tick&&ribKey==='h'+hov.i)return;ribKey='h'+hov.i;return drawRibbons([hov],true)} ribKey=''; if(S.rib==='all')return drawRibbons(VIS.filter(r=>r.lat!=null),false); ribLayer.clearLayers()}
 // ---------- globe (plain canvas, no WebGL needed)
 const G={cv:null,g:null,proj:null,path:null,land:null,landHi:null,borders:null,grat:null,k:1,rot:[96,-52,0],drag:null,moving:0,pulses:[],hover:null,anim:null,raf:0,last:0,hi:false,W:0,H:0};
 let spinHold=0;
@@ -184,16 +184,17 @@ function setProj(p){S.proj=p;const gl=p==='globe';$('map').style.visibility=gl?'
  if(gl){globeInit();spinHold=performance.now()-1200;globeDraw();if(!G.raf)G.raf=requestAnimationFrame(globeLoop)}else if(map){map.invalidateSize();ribbons()}
  chips()}
 // ---------- render
-let BASE=[],DOM=[0,1],shownBefore=new Set();
-function render(keepCur){
+let BASE=[],DOM=[0,1],shownBefore=new Set(),onMap=new Set();
+function render(keepCur,tick){
  BASE=R.filter(r=>pass(r)); DOM=domain(BASE); if(!keepCur||S.cur==null||S.cur<DOM[0]||S.cur>DOM[1]){S.cur=null}
  const cur=S.cur??DOM[1], lo=S.mode==='win'&&S.cur!=null?cur-13:-1e9;
  VIS=BASE.filter(r=>r.n>=DOM[0]&&r.n<=DOM[1]&&(S.cur==null||(r.n<=cur&&r.n>=lo)));
- if(map){layer.clearLayers();const now=new Set();VIS.forEach(r=>{const m=mk[r.i];if(!m)return;const age=S.cur==null?0:cur-r.n;
-   m.setStyle({opacity:S.mode==='win'&&S.cur!=null?Math.max(.25,1-age/14):1,fillOpacity:(r.k==='notified'?.08:.9)*(S.mode==='win'&&S.cur!=null?Math.max(.2,1-age/14):1)});
-   m.addTo(layer);now.add(r.i);if(S.play&&!shownBefore.has(r.i)&&r.n===cur)pulse(r)});shownBefore=now;ribbons()}
+ if(map){const now=new Set(),fade=S.mode==='win'&&S.cur!=null;VIS.forEach(r=>{const m=mk[r.i];if(!m)return;const f=fade?Math.max(0,1-(cur-r.n)/14):1;
+   if(m._f!==f){m._f=f;m.setStyle({opacity:Math.max(.25,f),fillOpacity:(r.k==='notified'?.08:.9)*Math.max(.2,f)})}
+   if(!onMap.has(r.i))m.addTo(layer);now.add(r.i);if(S.play&&!shownBefore.has(r.i)&&r.n===cur)pulse(r)});
+  onMap.forEach(i=>{if(!now.has(i))layer.removeLayer(mk[i])});onMap=now;shownBefore=now;ribbons(tick)}
  if(S.proj==='globe')globeDraw();
- chips();list();hist();
+ if(!tick)chips();list();hist();
  $('scrub').min=DOM[0];$('scrub').max=DOM[1];$('scrub').value=cur;$('a0').textContent=nice(DOM[0]);$('a1').textContent=nice(DOM[1]);
  $('dbig').textContent=S.cur==null?yearLabel()+(S.months.size===1?' · '+MON[[...S.months][0]-1]:''):nice(cur);
  const np=VIS.filter(r=>r.lat==null).length;
@@ -258,7 +259,7 @@ let timer=null;
 function stop(){S.play=false;clearInterval(timer);timer=null;$('play').innerHTML='▶ Play';$('play').setAttribute('aria-pressed',false)}
 function play(){ if(S.play)return stop(); S.play=true;$('play').innerHTML='❚❚ Pause';$('play').setAttribute('aria-pressed',true);
  if(S.cur==null||S.cur>=DOM[1]){S.cur=DOM[0]-1;shownBefore=new Set()}
- const step=()=>{if(S.cur>=DOM[1])return stop();S.cur++;render(true)};
+ const step=()=>{if(S.cur>=DOM[1])return stop();S.cur++;render(true,true)};
  let sp=0;const go=()=>{clearInterval(timer);sp=S.speed;timer=setInterval(()=>{step();if(S.play&&sp!==S.speed)go()},Math.max(16,(DOM[1]-DOM[0]>62?90:260)/S.speed))};go()}
 $('play').onclick=play;$('reset').onclick=()=>{stop();S.cur=null;render()};
 $('q').oninput=e=>{S.q=e.target.value.trim().toLowerCase();render(true)};
