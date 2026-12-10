@@ -97,8 +97,7 @@ dl{display:grid;grid-template-columns:74px 1fr;gap:4px 10px;margin:12px 0}dt{col
 </div>
 <div id="faq" role="dialog" aria-label="Frequently asked questions"><div class="box"><button class="x" aria-label="Close">×</button>
  <h2>Frequently asked questions</h2>
- <div class="lag"><p><b>The most recent months are incomplete.</b> <span id="lagtxt"></span></p>
-  <p>Transport Canada publishes most reports two to four months after the event, and some later still. A quiet recent month on this map usually means the reports have not arrived yet, not that nothing happened.</p></div>
+ <div class="lag"><p>Transport Canada publishes most reports two to four months after the event, and some later still. The map is updated daily. A quiet recent month on this map usually means the reports have not arrived yet, not that nothing happened. The most recent months are incomplete.</p></div>
  <h3>What is this?</h3>
  <p>CADORS is the Civil Aviation Daily Occurrence Reporting System, Transport Canada's public log of aviation occurrences. This map shows the records picked out of it by reading the narratives: unidentified objects and lights, drones, lasers pointed at aircraft, and GPS trouble. Each marker is one record. Click it to read what Transport Canada wrote.</p>
  <p>CADORS reports are preliminary. They are written down as they were first reported, they are often not investigated, and Transport Canada may update them later. Nothing here is a finding about what was seen.</p>
@@ -310,7 +309,6 @@ $('dsm').onclick=e=>{if(e.target.closest('a')){S.np=!S.np;select(null);render(tr
 // ---------- FAQ
 function faq(on){$('faq').classList.toggle('on',on)}
 $('faqb').onclick=e=>{if(e.shiftKey)return setEdit(!S.edit);faq(true)};$('faq').onclick=e=>{if(e.target===$('faq')||e.target.closest('.x'))faq(false)};
-$('lagtxt').textContent=R.length?'The newest record on the map is from '+nice(Math.max(...R.map(r=>r.n)))+'.':'';
 // ---------- editing mode (hidden: Shift-click the FAQ button, or type "edit mode" in the search box). Rating and observer.
 // A change shows at once and is kept in this browser. When the page comes from bin/cadors_serve.py it is also written to master/rating_overrides.csv or master/observer_overrides.csv.
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
