@@ -8,7 +8,7 @@ that you can click and read in full.
 
 **Same records as a table: https://cadors-map.pages.dev/log**
 
-[![The CADORS map showing 2026 records across Canada](docs/map.png)](https://cadors-map.pages.dev)
+[![The CADORS map in globe view, showing 2026 records across Canada](docs/map.png)](https://cadors-map.pages.dev)
 
 ## What it is
 
