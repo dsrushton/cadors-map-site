@@ -38,7 +38,7 @@ input[type=search],select{width:100%;font:inherit;color:var(--fg);background:var
 #date{position:absolute;left:14px;top:12px;z-index:500;background:rgba(20,21,23,.82);border:1px solid var(--line);border-radius:8px;padding:8px 12px;pointer-events:none}
 #date .big{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:.01em}#date .sm{color:var(--dim);font-size:12px}
 #card{position:absolute;right:12px;top:12px;bottom:12px;width:min(380px,calc(100% - 24px));z-index:600;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}
-#card.on{display:block}#card h3{margin:0 28px 2px 0;font-size:16px;font-variant-numeric:tabular-nums}
+#card.on{display:block}#card h3{margin:0 28px 2px 0;font-size:16px;font-variant-numeric:tabular-nums}#card h3 a{color:inherit;text-decoration:underline;text-decoration-color:var(--mute);text-underline-offset:3px}#card h3 a:hover{text-decoration-color:currentColor}#card h3 a span{font-size:12px;color:var(--mute)}
 #card .x{position:absolute;right:10px;top:10px;padding:2px 8px}
 .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--fg);margin:6px 6px 0 0}
 dl{display:grid;grid-template-columns:74px 1fr;gap:4px 10px;margin:12px 0}dt{color:var(--mute)}dd{margin:0}
@@ -274,7 +274,7 @@ function list(){const rows=[...VIS].sort((a,b)=>PORD[a.p]-PORD[b.p]||a.n-b.n).sl
 $('list').onclick=e=>{const it=e.target.closest('.it');if(it)select(R[+it.dataset.i],true)};
 function select(r,fly){S.sel=r;const c=$('card');if(!r){c.classList.remove('on');ribbons();list();globeDraw();return}
  const t=TRK.find(t=>t[0]===r.k);
- c.innerHTML=`<button class=x aria-label="Close">×</button><h3>${esc(r.cn)}</h3>
+ c.innerHTML=`<button class=x aria-label="Close">×</button><h3><a href="https://wwwapps.tc.gc.ca/Saf-Sec-Sur/2/cadors-screaq/rd.aspx?rt=QR&amp;hypl=y&amp;cnum=${encodeURIComponent(r.cn)}" target="_blank" rel="noopener" title="Open the original report on Transport Canada's CADORS site">${esc(r.cn)} <span aria-hidden="true">↗</span></a></h3>
   <span class=pill><span class="dot${r.k==='notified'?' ring':''}" style="width:9px;height:9px;background:${COL[r.k]}"></span>${t[1]}</span><span class=pill>${r.p}</span>
   <dl><dt>When</dt><dd>${esc(r.d)}${r.t?' · '+r.t+'Z':''}${r.dn?' ('+r.dn+')':''}</dd><dt>Where</dt><dd>${esc(r.loc)}${r.prov?', '+esc(r.prov):''}</dd>
   <dt>On map</dt><dd>${r.lat==null?'not placed: the record gives no position we can resolve':r.how==='exact'?'at the coordinates in the record':r.ap?'approximate, '+esc(r.how.replace(/^approx: /,''))+'. This is an estimate, not a reported position (drawn faint with a dashed edge)':'at '+esc(r.how)+' (records sharing a location are fanned out so they do not overlap)'}</dd>
