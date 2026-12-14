@@ -109,7 +109,7 @@ dl{display:grid;grid-template-columns:74px 1fr;gap:4px 10px;margin:12px 0}dt{col
  <p><b>GPS.</b> GPS trouble (jamming, interference, lost signal) is tracked here as a separate problem that has nothing to do with unidentified objects. We're interested, so we left them in.</p>
  <p><b>Lasers.</b> Most laser reports are what they say: someone on the ground pointing a laser at an aircraft. They are included because we had information that, at one point, "laser" was being used as a code for sightings of another kind. So we pay closer attention to lasers reported at or above 10,000 feet, and rate those higher than the rest.</p>
  <h3>Why are some records not on the map?</h3>
- <p>Some records give no position that can be worked out: only a region, a street or a local landmark. They stay in the list and in the counts. The count of records not on the map, under the date at the top left, is a link: click it to list only those. Records with only a region name and no route are listed but not drawn.</p>
+ <p>Some records give no position that can be worked out: only a region, a street or a local landmark. They stay in the list and in the counts. The count of records not on the map, under the date at the top left, is a link: click it to list only those.</p>
  <h3>How exact are the positions?</h3>
  <p>It varies. Some records give coordinates. Most give an airport, and the marker sits at the airport even if the event was some miles away. Faint markers (with a dashed edge) are estimates worked out from the route and the phase of flight, and waypoints are not always included in the records. The record card says how each position was reached. Flight path ribbons show the direct line between the two airports, not the track flown.</p>
  <h3>What ordinary things get reported as something unusual?</h3>
@@ -248,7 +248,7 @@ function render(keepCur,tick){
  const np=VIS.filter(r=>r.lat==null).length;
  const dsm=S.np?VIS.length+' records not on map · <a role=button tabindex=0>show all</a>':VIS.length+' records'+(S.cur==null?'':S.mode==='win'?' in the last 14 days':' so far')+(np?' · <a role=button tabindex=0 title="List only these records">'+np+' not on map</a>':'');
  if($('dsm').innerHTML!==dsm)$('dsm').innerHTML=dsm;
- $('count').textContent=VIS.length+' of '+R.length+' master rows shown'}
+ $('count').textContent=VIS.length.toLocaleString('en-CA')+' of '+R.length.toLocaleString('en-CA')+' records shown'}
 function pulse(r){if(S.proj==='globe'){G.pulses.push({r,t:performance.now()});return}const m=L.circleMarker([r.lat,r.lon],{radius:PR[r.p],color:COL[r.k],weight:2,fill:false,opacity:.9,interactive:false}).addTo(pulseLayer);let t=0;
  const id=setInterval(()=>{t++;m.setRadius(PR[r.p]+t*2.2);m.setStyle({opacity:Math.max(0,.9-t*.11)});if(t>8){clearInterval(id);pulseLayer.removeLayer(m)}},45)}
 function chips(){
