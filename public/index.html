@@ -319,7 +319,7 @@ R.forEach(r=>{r.orig=r.p0||r.p;r.built=r.p;const p=ED.pending[r.cn];if(p&&p!==r.
  if(r.cn in ED.xpend){if(!X||!!r.x===ED.xpend[r.cn])delete ED.xpend[r.cn];else r.x=ED.xpend[r.cn]?{note:'',pages:''}:null}});
 const keep=()=>{store('cadors-rating-edits',ED.pending);store('cadors-observer-edits',ED.opend);store('cadors-x-edits',ED.xpend)};keep();
 const sendP=(cn,p)=>post('api/rating',{cn,p}), sendO=r=>post('api/observer',{cn:r.cn,ob:r.ob||'NONE',was:r.oorig||'NONE'});
-function setEdit(on){S.edit=on;store('cadors-edit-mode',on);if(XB&&on!==XON)return location.reload();$('edit').classList.toggle('on',on);if(!on)return;editBar();
+function setEdit(on){S.edit=on;store('cadors-edit-mode',on);if(XB&&on!==XON)return location.reload();$('edit').classList.toggle('on',on);chips();if(!on)return;editBar();
  fetch('api/ping').then(r=>r.json()).then(j=>{ED.srv=j.cadors==='ok';if(ED.srv){Object.entries(ED.pending).forEach(([cn,p])=>sendP(cn,p));R.forEach(r=>{if(r.cn in ED.opend)sendO(r)})}editBar()}).catch(()=>{ED.srv=false;editBar()})}
 function post(url,body){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{if(!j.ok)throw 0}).catch(()=>{ED.failed++;editBar()})}
 function editBar(){const n=new Set([...Object.keys(ED.pending),...Object.keys(ED.opend)]).size;
