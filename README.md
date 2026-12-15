@@ -2,7 +2,8 @@
 
 A map of unusual things reported in Canadian skies: unidentified objects and lights, drones,
 lasers pointed at aircraft, and GPS trouble. Every marker is one public Transport Canada record
-that you can click and read in full.
+that you can click and read in full, with a link to the original report on Transport Canada's
+site. The map is in beta.
 
 **Live map: https://cadors-map.pages.dev**
 
@@ -79,5 +80,6 @@ Cloudflare Pages serves the `public` folder on every push to `main`.
 - Airports and radio beacons: OurAirports (public domain). Waypoints: FAA CIFP and FlightGear (GPL).
 - Place names contain information licensed under the Open Government Licence - Canada.
 
-Built by David Rushton ([@dsrushton](https://x.com/dsrushton)), with Daniel Otis
-([@dsotis](https://x.com/dsotis)). Credit appreciated if shared.
+Built by UAP Developer David Rushton ([@dsrushton](https://x.com/dsrushton)), based on the
+reporting and in collaboration with Journalist Daniel Otis ([@dsotis](https://x.com/dsotis)).
+Credit appreciated if shared.
